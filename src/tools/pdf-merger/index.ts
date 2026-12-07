@@ -5,6 +5,7 @@ export const pdfMergerTool: ToolDefinition = {
   id: "pdf-merger",
   slug: "pdf-merger",
   category: "formkit",
+  executionMode: "browser",
   name: {
     en: "PDF Merger",
     hi: "PDF मर्जर (जोड़ें)",

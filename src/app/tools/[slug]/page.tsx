@@ -1,6 +1,7 @@
 import { notFound } from "next/navigation";
 import { TOOLS_REGISTRY, getToolBySlug } from "@/config/registry";
 import ToolWorkspace from "@/components/tool-shell/ToolWorkspace";
+import { CalculatorShell } from "@/components/CalculatorShell";
 
 export function generateStaticParams() {
   return TOOLS_REGISTRY.map((tool) => ({
@@ -20,9 +21,14 @@ export default async function ToolPage({
     notFound();
   }
 
-  return (
-    <main className="min-h-screen bg-slate-100 py-10">
-      <ToolWorkspace slug={tool.slug} locale="en" />
-    </main>
-  );
+  if (tool.component) {
+    const CalculatorComponent = tool.component;
+    return (
+      <CalculatorShell tool={tool}>
+        <CalculatorComponent />
+      </CalculatorShell>
+    );
+  }
+
+return <ToolWorkspace slug={tool.slug} />;
 }

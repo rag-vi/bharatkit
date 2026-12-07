@@ -20,6 +20,8 @@ function formatBytes(bytes: number): string {
 
 export default function ToolWorkspace({ slug, locale = "en" }: ToolWorkspaceProps) {
   const tool = getToolBySlug(slug)!;
+  const maxFileSizeMB = tool.maxFileSizeMB ?? 50;
+  const acceptedMimeTypes = tool.acceptedMimeTypes ?? [];
 
   const [files, setFiles] = useState<File[]>([]);
   const [isProcessing, setIsProcessing] = useState(false);
@@ -32,15 +34,15 @@ export default function ToolWorkspace({ slug, locale = "en" }: ToolWorkspaceProp
     if (!e.target.files) return;
 
     const selected = Array.from(e.target.files);
-    const maxBytes = tool.maxFileSizeMB * 1024 * 1024;
+    const maxBytes = maxFileSizeMB * 1024 * 1024;
 
     for (const file of selected) {
-      if (!tool.acceptedMimeTypes.includes(file.type)) {
+      if (acceptedMimeTypes.length > 0 && !acceptedMimeTypes.includes(file.type)) {
         setError(`Unsupported file type: ${file.name}`);
         return;
       }
       if (file.size > maxBytes) {
-        setError(`${file.name} exceeds the ${tool.maxFileSizeMB}MB limit.`);
+        setError(`${file.name} exceeds the ${maxFileSizeMB}MB limit.`);
         return;
       }
     }
@@ -54,6 +56,7 @@ export default function ToolWorkspace({ slug, locale = "en" }: ToolWorkspaceProp
   };
 
   const handleProcess = async () => {
+    if (!tool.execute) return;
     setError(null);
     setIsProcessing(true);
     try {
@@ -100,12 +103,12 @@ export default function ToolWorkspace({ slug, locale = "en" }: ToolWorkspaceProp
           Click to select {tool.allowMultipleFiles ? "files" : "a file"}
         </span>
         <span className="text-xs text-slate-500 mt-1">
-          Max size: {tool.maxFileSizeMB}MB
+          Max size: {maxFileSizeMB}MB
         </span>
         <input
           type="file"
           className="hidden"
-          accept={tool.acceptedMimeTypes.join(",")}
+          accept={acceptedMimeTypes.join(",")}
           multiple={tool.allowMultipleFiles}
           onChange={handleFileChange}
         />

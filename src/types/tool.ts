@@ -1,4 +1,6 @@
-export type ToolCategory = "formkit" | "imagekit";
+import type { ComponentType } from "react";
+
+export type Locale = "en" | "hi";
 
 export interface LocalizedText {
   en: string;
@@ -11,19 +13,26 @@ export interface ToolOutput {
   mimeType: string;
   originalSizeBytes: number;
   outputSizeBytes: number;
+  summary?: string;
 }
 
 export interface ToolDefinition {
   id: string;
   slug: string;
-  category: ToolCategory;
+  category:
+    | "formkit"
+    | "imagekit"
+    | "calckit"
+    | "studentkit"
+    | "whatsappkit"
+    | "creatorkit"
+    | "shopkit";
   name: LocalizedText;
   description: LocalizedText;
-  acceptedMimeTypes: string[];
-  allowMultipleFiles: boolean;
-  maxFileSizeMB: number;
-  execute: (
-    files: File[],
-    options?: Record<string, unknown>
-  ) => Promise<ToolOutput>;
+  executionMode: "browser" | "server";
+  acceptedMimeTypes?: string[];
+  allowMultipleFiles?: boolean;
+  maxFileSizeMB?: number;
+  execute?: (files: File[]) => Promise<ToolOutput>;
+  component?: ComponentType;
 }
