@@ -42,4 +42,12 @@ export const KITS: KitDefinition[] = [
     tagline: "CGPA converters, attendance trackers, and resume utilities",
     badgeColor: "bg-emerald-100 text-emerald-800",
   },
+  {
+    id: "shopkit",
+    name: "ShopKit",
+    shortLabel: "ShopKit (Business)",
+    sectionTitle: "ShopKit — Small Business Utilities",
+    tagline: "Create GST invoices, calculate profit margins, and generate business QR codes & catalogues",
+    badgeColor: "bg-amber-100 text-amber-800",
+  },
 ];

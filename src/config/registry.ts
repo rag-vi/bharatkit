@@ -8,6 +8,11 @@ import { SalaryCalculator } from "@/tools/calckit/SalaryCalculator";
 import { AgeCalculator } from "@/tools/calckit/AgeCalculator";
 import { ElectricityBillCalculator } from "@/tools/calckit/ElectricityBillCalculator";
 import { SplitBillCalculator } from "@/tools/calckit/SplitBillCalculator";
+import { ProfitMarginCalculator } from "@/tools/shopkit/ProfitMarginCalculator";
+import { GstInvoiceCalculator } from "@/tools/shopkit/GstInvoiceCalculator";
+import { InvoiceGenerator } from "@/tools/shopkit/InvoiceGenerator";
+import { BusinessQrGenerator } from "@/tools/shopkit/BusinessQrGenerator";
+import { ProductCatalogueMaker } from "@/tools/shopkit/ProductCatalogueMaker";
 
 export const TOOLS_REGISTRY: ToolDefinition[] = [
   pdfMergerTool,
@@ -106,6 +111,66 @@ export const TOOLS_REGISTRY: ToolDefinition[] = [
     },
     executionMode: "browser",
     component: SplitBillCalculator,
+  },
+  {
+    id: "profit-margin-calculator",
+    slug: "profit-margin-calculator",
+    category: "shopkit",
+    name: { en: "Profit Margin Calculator", hi: "प्रॉफिट मार्जिन कैलकुलेटर" },
+    description: {
+      en: "Calculate gross profit, profit margin percentage, and markup percentage from cost and selling price.",
+      hi: "लागत और बिक्री मूल्य से कुल लाभ, प्रॉफिट मार्जिन और मार्कअप प्रतिशत की गणना करें।",
+    },
+    executionMode: "browser",
+    component: ProfitMarginCalculator,
+  },
+  {
+    id: "gst-invoice-calculator",
+    slug: "gst-invoice-calculator",
+    category: "shopkit",
+    name: { en: "GST Invoice Calculator", hi: "GST इनवॉइस कैलकुलेटर" },
+    description: {
+      en: "Calculate multi-item billing totals with per-item GST slabs and CGST/SGST or IGST breakdowns.",
+      hi: "विभिन्न GST स्लैब और CGST/SGST या IGST विभाजन के साथ मल्टी-आइटम बिल की गणना करें।",
+    },
+    executionMode: "browser",
+    component: GstInvoiceCalculator,
+  },
+  {
+    id: "invoice-generator",
+    slug: "invoice-generator",
+    category: "shopkit",
+    name: { en: "Invoice Generator", hi: "इनवॉइस जनरेटर" },
+    description: {
+      en: "Create and download clean A4 PDF tax invoices with customizable business details and GST items locally.",
+      hi: "अपने व्यवसाय विवरण और GST आइटम के साथ A4 PDF इनवॉइस बनाएं और डाउनलोड करें।",
+    },
+    executionMode: "browser",
+    component: InvoiceGenerator,
+  },
+  {
+    id: "business-qr-generator",
+    slug: "business-qr-generator",
+    category: "shopkit",
+    name: { en: "Business QR Generator", hi: "बिज़नेस QR जनरेटर" },
+    description: {
+      en: "Generate and verify downloadable PNG QR codes for website links, UPI payments, and WhatsApp chats.",
+      hi: "वेबसाइट लिंक, UPI पेमेंट और व्हाट्सएप चैट के लिए डाउनलोड करने योग्य PNG QR कोड बनाएं।",
+    },
+    executionMode: "browser",
+    component: BusinessQrGenerator,
+  },
+  {
+    id: "product-catalogue-maker",
+    slug: "product-catalogue-maker",
+    category: "shopkit",
+    name: { en: "Product Catalogue Maker", hi: "प्रोडक्ट कैटलॉग मेकर" },
+    description: {
+      en: "Create and download a shareable A4 PDF product catalogue with photos, prices, and shop details.",
+      hi: "फ़ोटो, कीमतों और दुकान के विवरण के साथ शेयर करने योग्य A4 PDF प्रोडक्ट कैटलॉग बनाएं।",
+    },
+    executionMode: "browser",
+    component: ProductCatalogueMaker,
   },
 ];
 
