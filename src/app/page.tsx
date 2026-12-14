@@ -2,14 +2,19 @@
 
 import React, { useState } from "react";
 import Link from "next/link";
-import { ShieldCheck, ArrowRight, Wrench, Search } from "lucide-react";
+import { ShieldCheck, ArrowRight, Wrench, Search, User as UserIcon, LogOut } from "lucide-react";
 import { TOOLS_REGISTRY } from "@/config/registry";
 import { KITS } from "@/config/kits";
 import { ToolDefinition } from "@/types/tool";
+import { useAuth } from "@/context/AuthContext";
+import { AuthModal } from "@/components/AuthModal";
 
 export default function HomePage() {
   const [selectedKit, setSelectedKit] = useState<string>("all");
   const [searchQuery, setSearchQuery] = useState<string>("");
+  const [authModalOpen, setAuthModalOpen] = useState<boolean>(false);
+
+  const { user, loading, signOut } = useAuth();
 
   const query = searchQuery.trim().toLowerCase();
 
@@ -30,20 +35,51 @@ export default function HomePage() {
 
   return (
     <main className="min-h-screen bg-slate-50">
-      {/* Top Navbar (Exact original styling) */}
+      {/* Top Navbar */}
       <header className="bg-white border-b border-slate-200">
-        <div className="max-w-5xl mx-auto px-6 h-16 flex items-center justify-between">
+        <div className="max-w-5xl mx-auto px-6 h-16 flex items-center justify-between gap-4">
           <Link href="/" className="flex items-center gap-2 font-bold text-xl text-slate-900">
             <Wrench className="w-6 h-6 text-orange-600" />
             <span>BharatKit</span>
           </Link>
-          <span className="text-xs font-medium text-emerald-700 bg-emerald-50 border border-emerald-200 px-3 py-1 rounded-full">
-            100% Browser-Based
-          </span>
+
+          <div className="flex items-center gap-3">
+            <span className="hidden sm:inline-block text-xs font-medium text-emerald-700 bg-emerald-50 border border-emerald-200 px-3 py-1 rounded-full">
+              100% Browser-Based
+            </span>
+
+            {!loading && (
+              user ? (
+                <div className="flex items-center gap-2">
+                  <span className="text-xs font-medium text-slate-700 bg-slate-100 border border-slate-200 px-3 py-1.5 rounded-full max-w-[160px] truncate">
+                    {user.email}
+                  </span>
+                  <button
+                    type="button"
+                    onClick={signOut}
+                    className="inline-flex items-center gap-1 text-xs font-semibold text-slate-600 hover:text-red-600 px-2.5 py-1.5 rounded-lg border border-slate-200 hover:border-red-200 bg-white transition"
+                    title="Sign Out"
+                  >
+                    <LogOut className="w-3.5 h-3.5" />
+                    <span className="hidden sm:inline">Sign Out</span>
+                  </button>
+                </div>
+              ) : (
+                <button
+                  type="button"
+                  onClick={() => setAuthModalOpen(true)}
+                  className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-800 hover:text-orange-600 bg-white hover:bg-orange-50 border border-slate-300 hover:border-orange-300 px-3.5 py-1.5 rounded-full transition"
+                >
+                  <UserIcon className="w-3.5 h-3.5 text-orange-600" />
+                  <span>Sign In</span>
+                </button>
+              )
+            )}
+          </div>
         </div>
       </header>
 
-      {/* Hero Section (Exact original styling + Search & Kit Pills) */}
+      {/* Hero Section */}
       <section className="max-w-5xl mx-auto px-6 py-12 space-y-4">
         <h1 className="text-4xl font-extrabold tracking-tight text-slate-900">
           Fast, Private Document &amp; Image Tools for India
@@ -152,6 +188,9 @@ export default function HomePage() {
           ))
         )}
       </section>
+
+      {/* Optional Login / Signup Modal */}
+      <AuthModal open={authModalOpen} onClose={() => setAuthModalOpen(false)} />
     </main>
   );
 }
