@@ -10,13 +10,18 @@ interface AuthModalProps {
 }
 
 export function AuthModal({ open, onClose }: AuthModalProps) {
-  const [mode, setMode] = useState<"login" | "signup">("login");
+  const [mode, setMode] = useState<"login" | "signup" | "forgot">("login");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [message, setMessage] = useState<{ type: "error" | "success"; text: string } | null>(null);
   const [submitting, setSubmitting] = useState(false);
 
   if (!open) return null;
+
+  const switchMode = (nextMode: "login" | "signup" | "forgot") => {
+    setMode(nextMode);
+    setMessage(null);
+  };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -28,7 +33,20 @@ export function AuthModal({ open, onClose }: AuthModalProps) {
     setSubmitting(true);
     setMessage(null);
 
-    if (mode === "signup") {
+    if (mode === "forgot") {
+      const redirectTo = `${window.location.origin}/reset-password`;
+      const { error } = await supabase.auth.resetPasswordForEmail(email, {
+        redirectTo,
+      });
+      if (error) {
+        setMessage({ type: "error", text: error.message });
+      } else {
+        setMessage({
+          type: "success",
+          text: "Password reset link sent! Check your inbox (and spam folder).",
+        });
+      }
+    } else if (mode === "signup") {
       const { error } = await supabase.auth.signUp({ email, password });
       if (error) {
         setMessage({ type: "error", text: error.message });
@@ -67,10 +85,16 @@ export function AuthModal({ open, onClose }: AuthModalProps) {
             100% Optional
           </span>
           <h2 className="text-xl font-extrabold text-slate-900">
-            {mode === "login" ? "Sign in to BharatKit" : "Create a Free Account"}
+            {mode === "login"
+              ? "Sign in to BharatKit"
+              : mode === "signup"
+              ? "Create a Free Account"
+              : "Reset Your Password"}
           </h2>
           <p className="text-xs text-slate-500 mt-1">
-            All tools work without an account. Sign in only if you want to save your preferences later.
+            {mode === "forgot"
+              ? "Enter your registered email and we will send you a password reset link."
+              : "All tools work without an account. Sign in only if you want to save your preferences later."}
           </p>
         </div>
 
@@ -89,15 +113,30 @@ export function AuthModal({ open, onClose }: AuthModalProps) {
             onChange={(e) => setEmail(e.target.value)}
             className="w-full px-3.5 py-2.5 text-sm border border-slate-300 rounded-lg text-slate-900"
           />
-          <input
-            type="password"
-            required
-            minLength={6}
-            placeholder="Password (min 6 characters)"
-            value={password}
-            onChange={(e) => setPassword(e.target.value)}
-            className="w-full px-3.5 py-2.5 text-sm border border-slate-300 rounded-lg text-slate-900"
-          />
+
+          {mode !== "forgot" && (
+            <input
+              type="password"
+              required
+              minLength={6}
+              placeholder="Password (min 6 characters)"
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              className="w-full px-3.5 py-2.5 text-sm border border-slate-300 rounded-lg text-slate-900"
+            />
+          )}
+
+          {mode === "login" && (
+            <div className="flex justify-end">
+              <button
+                type="button"
+                onClick={() => switchMode("forgot")}
+                className="text-xs font-medium text-orange-600 hover:underline"
+              >
+                Forgot password?
+              </button>
+            </div>
+          )}
 
           {message && (
             <p
@@ -114,13 +153,15 @@ export function AuthModal({ open, onClose }: AuthModalProps) {
           <button
             type="submit"
             disabled={submitting}
-            className="w-full py-2.5 bg-orange-600 hover:bg-orange-700 text-white text-sm font-semibold rounded-xl transition"
+            className="w-full py-2.5 bg-orange-600 hover:bg-orange-700 text-white text-sm font-semibold rounded-xl transition disabled:opacity-50"
           >
             {submitting
               ? "Please wait..."
               : mode === "login"
               ? "Sign In"
-              : "Create Account"}
+              : mode === "signup"
+              ? "Create Account"
+              : "Send Reset Link"}
           </button>
         </form>
 
@@ -130,10 +171,7 @@ export function AuthModal({ open, onClose }: AuthModalProps) {
               Don&apos;t have an account?{" "}
               <button
                 type="button"
-                onClick={() => {
-                  setMode("signup");
-                  setMessage(null);
-                }}
+                onClick={() => switchMode("signup")}
                 className="font-bold text-orange-600 hover:underline"
               >
                 Sign up
@@ -141,13 +179,10 @@ export function AuthModal({ open, onClose }: AuthModalProps) {
             </>
           ) : (
             <>
-              Already have an account?{" "}
+              {mode === "signup" ? "Already have an account? " : "Remembered your password? "}
               <button
                 type="button"
-                onClick={() => {
-                  setMode("login");
-                  setMessage(null);
-                }}
+                onClick={() => switchMode("login")}
                 className="font-bold text-orange-600 hover:underline"
               >
                 Sign in
